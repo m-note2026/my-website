@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ssh love@monthsary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b0f0c;
+      color: #4af626;
+      font-family: "Courier New", Consolas, "Noto Sans Myanmar", monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .terminal {
+      width: 100%;
+      max-width: 760px;
+      background: #101612;
+      border: 1px solid #2b4d25;
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(74, 246, 38, 0.14);
+      overflow: hidden;
+    }
+    .topbar {
+      background: #1a241d;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #2b4d25;
+      font-size: 13px;
+      color: #9ed493;
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .content {
+      padding: 20px;
+      line-height: 1.95;
+      font-size: 15px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 18px;
+    }
+    .tab-btn {
+      background: #162218;
+      color: #9ed493;
+      border: 1px solid #2b4d25;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: #23421e;
+      color: #4af626;
+      border-color: #4af626;
+    }
+    .panel {
+      display: none;
+      border: 1px solid #2b4d25;
+      border-radius: 8px;
+      padding: 16px;
+      background: #0c120d;
+    }
+    .panel.active { display: block; }
+    .lock-box {
+      padding: 14px;
+      border: 1px dashed #3b6b32;
+      border-radius: 8px;
+      background: #0a0f0b;
+      text-align: left;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #4af626;
+      color: #4af626;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      width: 150px;
+      padding: 4px;
+      letter-spacing: 3px;
+    }
+    .cursor {
+      display: inline-block;
+      animation: blink 1s step-end infinite;
+      color: #4af626;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    button {
+      background: #1f3b1a;
+      color: #4af626;
+      border: 1px solid #4af626;
+      padding: 7px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    button:hover { background: #2f5927; }
+    .error { color: #ff6b6b; margin-top: 8px; font-size: 13px; min-height: 18px; }
+    .letter-switcher {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .letter-btn {
+      background: #141f16;
+      color: #9ed493;
+      border: 1px solid #2b4d25;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .letter-btn.active {
+      background: #254820;
+      color: #4af626;
+      border-color: #4af626;
+    }
+    .letter-box {
+      background: #121a13;
+      border-left: 3px solid #4af626;
+      padding: 14px;
+      border-radius: 6px;
+      color: #dcffd6;
+      white-space: pre-line;
+      line-height: 2.05;
+      overflow-wrap: anywhere;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .photo-card {
+      border: 1px solid #2b4d25;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b0f0c;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-caption {
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #b7e8b0;
+      line-height: 1.6;
+    }
+    .photo-missing {
+      padding: 24px 10px;
+      text-align: center;
+      font-size: 12px;
+      color: #8ab884;
+    }
+    .muted { color: #8ab884; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="topbar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span style="margin-left: 8px;">bash — bae@jelly-hub:~</span>
+    </div>
+
+    <div class="content">
+      <div>$ ./monthsary --day=128</div>
+      <div class="muted">key required (4 digits)</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('letter', this)">letters/</button>
+        <button class="tab-btn" onclick="showTab('memories', this)">photos/</button>
+      </div>
+
+      <!-- 1. OPEN LETTERS (5) -->
+      <div id="panel-letter" class="panel active">
+        <div id="lock-letter" class="lock-box">
+          <div>locked: letters.enc</div>
+          <div class="muted">Hint: The day Bae and Jelly first started talking (MMDD)</div>
+          <div class="input-row">
+            <span>&gt;</span>
+            <input type="password" id="pass-letter" placeholder="••••" autocomplete="off" maxlength="4" />
+            <span class="cursor" aria-hidden="true">█</span>
+            <button onclick="unlockSection('letter')">decrypt</button>
+          </div>
+          <div id="err-letter" class="error"></div>
+        </div>
+
+        <div id="body-letter" style="display:none;">
+          <div class="letter-switcher">
+            <button class="letter-btn active" onclick="showLetter(0, this)">Letter 1</button>
+            <button class="letter-btn" onclick="showLetter(1, this)">Letter 2</button>
+            <button class="letter-btn" onclick="showLetter(2, this)">Letter 3</button>
+            <button class="letter-btn" onclick="showLetter(3, this)">Letter 4</button>
+            <button class="letter-btn" onclick="showLetter(4, this)">Letter 5</button>
+          </div>
+
+          <div class="letter-box" id="letter-display"></div>
+        </div>
+      </div>
+
+      <!-- 2. MEMORY PHOTOS (5) -->
+      <div id="panel-memories" class="panel">
+        <div id="lock-memories" class="lock-box">
+          <div>locked: photos.enc</div>
+          <div class="muted">Hint: Our first date</div>
+          <div class="input-row">
+            <span>&gt;</span>
+            <input type="password" id="pass-memories" placeholder="****" autocomplete="off" maxlength="4" />
+            <span class="cursor" aria-hidden="true">█</span>
+            <button onclick="unlockSection('memories')">decrypt</button>
+          </div>
+          <div id="err-memories" class="error"></div>
+        </div>
+
+        <div id="body-memories" style="display:none;">
+          <div class="muted">
+</div>
+          <div class="gallery" id="photo-gallery"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORDS = {
+      letter: "0817",
+      memories: "1123"
+    };
+
+    const PHOTOS = [
+      { src: "pic1.jpg", alt: "Memory 1", caption: "Memory #1 — Bae နဲ့ Jelly တို့စတွဲဖို့အတွက် လုပ်ခဲ့တဲ့ mini contract လေး ✍️" },
+      { src: "pic2.jpg", alt: "Memory 2", caption: "Memory #2 — Bae ပေးခဲ့တဲ့ note လေး 💌 – အရိုးရှင်းဆုံးဖြစ်ပေမဲ့ အကြိုက်ဆုံး" },
+      { src: "pic3.jpg", alt: "Memory 3", caption: "Memory #3 — Bae ပေးတဲ့ blind box 🎁" },
+      { src: "pic4.jpg", alt: "Memory 4", caption: "Memory #4 — Jelly ပေးတဲ့ blind box 🎁" },
+      { src: "pic5.jpg", alt: "Memory 4", caption: "Memory #4 — Bae ဆီက message 📝" },
+      { src: "pic6.jpg", alt: "Memory 4", caption: "Memory #4 — Jelly ဆီက message 📝" },
+      { src: "pic7.jpg", alt: "Memory 4", caption: "Memory #4 — First date memory 👫" },
+      { src: "pic8.jpg", alt: "Memory 4", caption: "Memory #4 — Night market မှာစားခဲ့တဲ့ memory လေး 🥗" },
+      { src: "pic9.jpg", alt: "Memory 4", caption: "Memory #4 — Second date မှာ ကွေ့သယို စားကြတုန်းက memory 🍜" },
+      { src: "pic10.jpg", alt: "Memory 4", caption: "Memory #4 — Third date တုန်းက Bae ကိုခိုးရိုက်ထားတာလေး 📸" },
+      { src: "pic11.jpg", alt: "Memory 4", caption: "Memory #4 — Fourth date မှာ Bae နေမကောင်းဖြစ်နေလို့ Jelly တစ်ယောက်ထဲရိုက်လိုက်ရ 🤳🏻🥺" },
+      { src: "pic12.jpg", alt: "Memory 5", caption: "Memory #5 — Clothing brand လုပ်ချင်တယ်ပြောတော့ game လုပ်ပေးထားတာလေး အရမ်းကြိုက်" }
+    ];
+
+    const LETTERS = [
+`Happy Monthsary ပါ ချစ်ရတဲ့ Bae လေးရေ။
+
+စကားစပြောခဲ့တဲ့နေ့ကနေ တွဲခဲ့တဲ့နေ့တွေအထိဆို ရက်ပေါင်း 128 ရက်တောင် ဖြစ်သွားပြီနော်။ 4 လကျော်လောက် Jelly ဘေးမှာ ရှိပေးခဲ့တဲ့အတွက်ရော၊ ကျောင်း case တွေ၊ game project တွေကြောင့် ပင်ပန်းနေတဲ့ကြားက Jelly ကို အချိန်ပေးပြီး စိတ်ရှည်ရှည်နဲ့ သည်းခံပေးခဲ့တာ အရမ်းကျေးဇူးတင်ပါတယ်။
+
+Jelly တို့ရဲ့ နေ့ရက်လေးတွေက ကြီးကျယ်တဲ့ အရာတွေ မဟုတ်ပေမဲ့၊ အတူ  ရယ်ခဲ့ရတဲ့ အချိန်လေးတွေ၊ စကားပြောခဲ့ရတဲ့ ညလေးတွေ၊ game အတူတူဆော့ခဲ့တဲ့ အချိန်လေးတွေက Jelly အတွက်တော့ အဖိုးအတန်ဆုံးပါပဲ။
+
+ရှေ့ဆက်မယ့် လတွေ၊ နှစ်တွေမှာလည်း အခုလိုပဲ နွေးနွေးထွေးထွေးနဲ့ အတူဖြတ်သန်းကြမယ်နော်။ ဖြတ်သန်းနိုင်မယ်လို့လည်း မျှော်လင့်ထားတာမို့ မငြိုငြင်ဘဲ ဆက်ချစ်ပေးပါနော် Bae...
+
+— အမြဲတမ်းချစ်နေမယ့် Jelly`,
+
+`To my favorite person,
+
+အလုပ်တွေ၊ ကျောင်းကိစ္စတွေကြားထဲမှာ ကိုယ့်ကိုကိုယ် အရမ်းဖိအားမပေးပါနဲ့နော်။ ပြီးပြည့်စုံအောင် လုပ်နေရတာထက် ဒီနေ့အထိ ကြိုးစားလာခဲ့တဲ့ Bae ရဲ့ စိတ်ဓာတ်ကိုပဲ Jelly က အရမ်းလေးစားတာပါ။
+
+စိတ်ရှုပ်တဲ့အချိန်၊ ပင်ပန်းတဲ့အချိန်၊ အရာရာကို ရပ်ထားချင်တဲ့အချိန်မျိုးမှာ ဘာမှ မပြောဘဲ ငြိမ်ငြိမ်လေး ရှိနေပေးရင်လည်း ရပါတယ်။ အမြဲတမ်း strong ဖြစ်နေစရာ မလိုပါဘူး၊ Jelly ရှေ့မှာတော့ ပင်ပန်းကြောင်း ပြောခွင့်ရှိပါတယ်။
+
+Bae သွားမယ့်လမ်းက ဘယ်လောက်ပဲ ခရီးကြမ်းနေပါစေ၊ Jelly ဆီ ရောက်လာတဲ့အခါ အရာအားလုံးကို ခဏချထားပြီး စိတ်အေးလက်အေး အနားယူလို့ရတဲ့ နေရာလေးတစ်ခု အမြဲဖြစ်ချင်ပါတယ်။ အနေဝေးနေရင်တောင် Jelly တို့ အတူရှိနေတယ်လို့ ခံစားရရင် လုံလောက်ပါပြီ။
+
+— အမြဲတမ်း ဘေးမှာရှိမယ့် Jelly`,
+
+`Thanks for Everything,
+
+နေ့စဉ်လုပ်ငန်းတွေကြားထဲမှာ Bae က Jelly အတွက် အချိန်လေးတွေ ညှိပြီး ဖဲ့ပေးခဲ့တာ၊ အခက်အခဲတွေကြားက ကြိုးစားပြီး လာတွေ့ပေးခဲ့တာနဲ့ စိတ်မရှည်စရာ အခြေအနေတွေမှာတောင် နူးနူးညံ့ညံ့နဲ့ ပြန်ဖြေပေးခဲ့တာတွေကို Jelly က ဘယ်တော့မှ မေ့မှာ မဟုတ်ပါဘူး။ ကြီးကြီးမားမား လက်ဆောင်တွေထက် အဲဒီသေးငယ်တဲ့ ဂရုစိုက်မှုလေးတွေကပဲ Jelly ရဲ့ တစ်နေ့တာကို ပြည့်စုံစေခဲ့တာပါ။
+
+စကားပြောရင်း ရယ်မောခဲ့ရတဲ့ ညတွေ၊ အတူတူ game ဆော့ရင်း စိတ်လှုပ်ရှားပြီး ပျော်ခဲ့ရတဲ့ အချိန်တွေ၊ Jelly ဘက်က တိတ်ဆိတ်သွားရင်တောင် Jelly ဘာဖြစ်ချင်နေလဲ စဉ်းစားပြီး အမြဲတမ်း တွေးပေးကာ မငြိုငြင်ဘဲ အတူရှိနေခဲ့တဲ့ မိနစ်လေးတွေက အခုချိန်မှာတော့ Jelly အတွက် အလုံခြုံဆုံး အမှတ်တရတွေ ဖြစ်နေပါပြီ။
+
+ဒီလို နွေးထွေးမှုမျိုး ပေးခဲ့တဲ့အတွက် အများကြီး ကျေးဇူးတင်ပါတယ် Bae, ရှေ့ဆက်မယ့် နေ့တွေမှာလည်း ဒီလိုပဲ နားလည်မှုအပြည့်နဲ့ အတူရှိနေပေးပါနော်။
+
+— အမြဲတမ်း ကျေးဇူးတင်နေမယ့် Jelly`,
+
+`Missing You Quietly,
+
+နေ့တိုင်း ဘာအကြောင်းပြချက်မှ မရှိဘဲ Bae ကို အရမ်းလွမ်းနေမိပါတယ်။ ဖုန်း screen ကို ကြည့်လိုက်တိုင်း၊ message notification လေး တက်လာတိုင်း Bae ဆီက စာလေးပဲ မျှော်နေမိတာ အကျင့်တစ်ခုလို ဖြစ်နေပြီ။
+
+အလုပ်တွေ၊ ကျောင်းကိစ္စတွေကြောင့် အချိန်မတိုက်ဆိုင်တဲ့ နေ့တွေမှာတောင် Bae က ဘာလုပ်နေမလဲ၊ ထမင်းရော စားပြီးပြီလား ဆိုတာပဲ တွေးနေမိတာပါ။ အဝေးမှာ ရှိနေပေမဲ့ စိတ်ချင်းကတော့ အမြဲတမ်း နီးကပ်နေတယ်လို့ ယုံကြည်ပါတယ်။
+
+တွေ့ရတဲ့အချိန်တွေက မြန်မြန် ကုန်သွားသလိုမျိုး ခံစားရပါတယ်။ မြန်မြန် ပြန်တွေ့ရမယ့် နေ့လေးကို စောင့်မျှော်နေပါတယ် Bae, အဲဒီနေ့ကျရင်တော့ ဒီလွမ်းနေခဲ့သမျှကို အတိုးချပြီး စကားတွေ အများကြီး ပြောကြမယ်နော်။
+
+— အဝေးကနေ ခဏခဏ လွမ်းနေတဲ့ Jelly`,
+
+`Our Next Chapter,
+
+အခုလို 128 ရက်ဆိုတဲ့ ခရီးလေးက Jelly တို့ နှစ်ယောက်အတွက် အစအဦးလေး တစ်ခုပဲ ရှိသေးတာပါ။ အနာဂတ်မှာ အခက်အခဲတွေ၊ ပြောင်းလဲမှုတွေ ထပ်ကြုံလာဦးမှာ ဖြစ်ပေမဲ့ အချင်းချင်း လက်တွဲမဖြုတ်ဘဲ ဖြည်းဖြည်းချင်းပဲ ကျော်ဖြတ်သွားချင်ပါတယ်။
+
+Jelly တို့ရဲ့ အိပ်မက်တွေက အရမ်းရှုပ်ထွေးစရာ မလိုပါဘူး။  ကိုယ်ပိုင် အချိန်လေးတွေကို လေးစားရင်း၊ တစ်ယောက်ကို တစ်ယောက် ပံ့ပိုးရင်း၊ နောက်ထပ် monthsary တွေ၊ anniversary တွေကို အတူတူ ဖြတ်သန်းသွားနိုင်ရင် ရပါပြီ။
+
+ဘယ်လို အခြေအနေမျိုးမှာပဲ ဖြစ်ဖြစ် Jelly ကတော့ Bae ရဲ့ ဘက်မှာ အမြဲရပ်တည်ပေးနေမှာပါ။ ရှေ့ဆက်မယ့် လမ်းတစ်လျှောက်လုံး အတူလျှောက်ကြမယ်နော်။
+
+— Next Chapter  တွေကို အတူရေးမယ့် Jelly`
+    ];
+
+    function showTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + tabName).classList.add("active");
+    }
+
+    function unlockSection(section) {
+      const input = document.getElementById("pass-" + section);
+      const err = document.getElementById("err-" + section);
+      if (input.value.trim() === PASSWORDS[section]) {
+        err.textContent = "";
+        document.getElementById("lock-" + section).style.display = "none";
+        document.getElementById("body-" + section).style.display = "block";
+        if (section === "letter") {
+          showLetter(0, document.querySelector(".letter-btn"));
+        } else if (section === "memories") {
+          renderPhotos();
+        }
+      } else {
+        err.textContent = "denied: wrong key";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function showLetter(index, btn) {
+      document.querySelectorAll(".letter-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("letter-display").textContent = LETTERS[index];
+    }
+
+    function renderPhotos() {
+      const gallery = document.getElementById("photo-gallery");
+      gallery.innerHTML = PHOTOS.map(p => `
+        <div class="photo-card">
+          <img src="${p.src}" alt="${p.alt}" loading="lazy"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="photo-missing" style="display:none;">missing: ${p.src}</div>
+          <div class="photo-caption">${p.caption}</div>
+        </div>
+      `).join("");
+    }
+
+    ["letter", "memories"].forEach(sec => {
+      document.getElementById("pass-" + sec).addEventListener("keydown", e => {
+        if (e.key === "Enter") unlockSection(sec);
+      });
+    });
+  </script>
+</body>
+</html>
